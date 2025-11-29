@@ -12,6 +12,7 @@ mod bybit;
 mod error;
 mod file;
 mod hyperliquid;
+mod htx;
 mod throttler;
 
 #[derive(Parser, Debug)]
@@ -35,13 +36,12 @@ async fn main() -> Result<(), anyhow::Error> {
 
     let (writer_tx, mut writer_rx) = unbounded_channel();
 
-    let handle = match args.exchange.as_str() {
+    let _handle = match args.exchange.as_str() {
         "binancefutures" | "binancefuturesum" => {
             let streams = [
                 "$symbol@trade",
                 "$symbol@bookTicker",
                 "$symbol@depth@0ms",
-                // "$symbol@@markPrice@1s"
             ]
             .iter()
             .map(|stream| stream.to_string())
@@ -58,7 +58,6 @@ async fn main() -> Result<(), anyhow::Error> {
                 "$symbol@trade",
                 "$symbol@bookTicker",
                 "$symbol@depth@0ms",
-                // "$symbol@@markPrice@1s"
             ]
             .iter()
             .map(|stream| stream.to_string())
@@ -103,6 +102,32 @@ async fn main() -> Result<(), anyhow::Error> {
                 writer_tx,
             ))
         }
+        "htx" | "huobi" => {
+            let feed_topics = [
+                "market.$symbol.mbp.400",
+                "market.$symbol.mbp.20",
+                "market.$symbol.mbp.5",
+            ]
+            .iter()
+            .map(|topic| topic.to_string())
+            .collect();
+
+            let basic_topics = [
+                "market.$symbol.trade.detail",
+                "market.$symbol.bbo",
+                "market.$symbol.depth.step0",
+            ]
+            .iter()
+            .map(|topic| topic.to_string())
+            .collect();
+            
+            tokio::spawn(htx::run_collection(
+                feed_topics,
+                basic_topics,
+                args.symbols,
+                writer_tx,
+            ))
+        }
         exchange => {
             return Err(anyhow!("{exchange} is not supported."));
         }
@@ -128,6 +153,5 @@ async fn main() -> Result<(), anyhow::Error> {
             }
         }
     }
-    // let _ = handle.await;
     Ok(())
 }
