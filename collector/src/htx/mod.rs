@@ -173,14 +173,14 @@ pub async fn run_collection(
     // Spawn two separate WebSocket connections
     let ws_tx_feed = ws_tx.clone();
     let h_feed = tokio::spawn(keep_connection(
-        "wss://api.huobi.pro/feed",
+        "wss://api-aws.huobi.pro/feed",
         feed_channels,
         ws_tx_feed,
     ));
     
     let ws_tx_basic = ws_tx.clone();
     let h_basic = tokio::spawn(keep_connection(
-        "wss://api.huobi.pro/ws",
+        "wss://api-aws.huobi.pro/ws",
         basic_channels,
         ws_tx_basic,
     ));

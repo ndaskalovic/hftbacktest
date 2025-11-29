@@ -55,7 +55,7 @@ pub async fn fetch_symbols() -> Result<Vec<String>> {
 pub async fn fetch_depth_snapshot(symbol: &str) -> Result<String> {
     // Use fullMbp endpoint for maximum depth
     let url = format!(
-        "https://api.huobi.pro/market/fullMbp?symbol={}",
+        "https://api-aws.huobi.pro/market/fullMbp?symbol={}",
         symbol
     );
     
